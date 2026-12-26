@@ -1,0 +1,281 @@
+{
+  "_help": "Edit this file to teach Nox new apps. 'run' is a command on your PATH (code), a full path (use forward slashes: C:/Program Files/App/app.exe), a web address, or a link like spotify:. 'aliases' are other names you can say. 'process' (optional) lets her close the app. Add \"confirm\": true to make her ask before opening something. Say 'reload settings' to apply. 'brain' is her chat mode through Ollama: run 'ollama pull llama3.2:3b' (smarter) or llama3.2:1b (faster).",
+  "_help_voice_and_hub": "voice: hold push_to_talk_key (right ctrl, f8..f12, etc.), speak, let go. model is Whisper size (tiny.en, base.en, small.en); device can be cpu or cuda. hub: pictures work via Wikimedia Commons or pexels_key. Videos need youtube_key or: pip install yt-dlp.",
+  "title": "Young Master",
+  "sleep_after": 180,
+  "brain": {
+    "enabled": true,
+    "model": "llama3.2:3b",
+    "host": "http://localhost:11434",
+    "keep_alive": "5m",
+    "max_tokens": 100,
+    "intent_fallback": true
+  },
+  "voice": {
+    "enabled": true,
+    "push_to_talk_key": "right ctrl",
+    "model": "small.en",
+    "language": "en",
+    "device": "cpu",
+    "compute_type": "int8",
+    "unload_after": 300,
+    "chime": true
+  },
+  "hub": {
+    "pexels_key": "",
+    "youtube_key": "",
+    "video_player": "browser",
+    "results": 12,
+    "close_after": "sends",
+    "player": "auto"
+  },
+  "player": {
+    "volume": 70,
+    "autoplay": true,
+    "max_height": 720,
+    "mini_on_top": true
+  },
+  "apps": {
+    "vs code": {
+      "run": "code",
+      "aliases": [
+        "vscode",
+        "visual studio code",
+        "code"
+      ],
+      "process": "Code.exe"
+    },
+    "word": {
+      "run": "winword",
+      "aliases": [
+        "microsoft word",
+        "ms word",
+        "doc"
+      ],
+      "process": "WINWORD.EXE"
+    },
+    "chrome": {
+      "run": "chrome",
+      "aliases": [
+        "google chrome",
+        "browser"
+      ],
+      "process": "chrome.exe"
+    },
+    "edge": {
+      "run": "msedge",
+      "aliases": [
+        "microsoft edge"
+      ],
+      "process": "msedge.exe"
+    },
+    "spotify": {
+      "run": "spotify:",
+      "aliases": [
+        "music"
+      ],
+      "process": "Spotify.exe"
+    },
+    "notepad": {
+      "run": "notepad",
+      "aliases": [],
+      "process": "notepad.exe"
+    },
+    "calculator": {
+      "run": "calc",
+      "aliases": [
+        "calc"
+      ],
+      "process": "CalculatorApp.exe"
+    },
+    "file explorer": {
+      "run": "explorer",
+      "aliases": [
+        "explorer",
+        "files",
+        "my files"
+      ]
+    },
+    "terminal": {
+      "run": "wt",
+      "aliases": [
+        "windows terminal",
+        "command prompt",
+        "cmd",
+        "powershell"
+      ],
+      "process": "WindowsTerminal.exe"
+    },
+    "gemini": {
+      "run": "https://gemini.google.com",
+      "aliases": []
+    },
+    "claude": {
+      "run": "https://claude.ai",
+      "aliases": []
+    },
+    "youtube": {
+      "run": "https://www.youtube.com",
+      "aliases": [
+        "you tube"
+      ]
+    },
+    "gmail": {
+      "run": "https://mail.google.com",
+      "aliases": [
+        "email",
+        "mail"
+      ]
+    }
+  },
+  "vision": {
+    "model": "gemma3:4b",
+    "max_width": 1280
+  },
+  "clipboard": {
+    "model": ""
+  },
+  "briefing": {
+    "city": "",
+    "units": "c"
+  },
+  "study": {
+    "speak_chinese": true
+  },
+  "nudges": {
+    "enabled": true,
+    "minutes": 50
+  },
+  "pomodoro": {
+    "focus": 25,
+    "short_break": 5,
+    "long_break": 15,
+    "cycles": 4
+  },
+  "outfits": {
+    "auto": false
+  },
+  "reactions": {
+    "chatter": false
+  },
+  "wake": {
+    "enabled": false,
+    "model": "tiny.en",
+    "allow_bare": false,
+    "during_video": false
+  },
+  "files": {
+    "folders": []
+  },
+  "screensaver": {
+    "command": "",
+    "delay": 1.6
+  },
+  "dev": {
+    "roots": [],
+    "projects": {}
+  },
+  "routines": {
+    "game mode": {
+      "aliases": [
+        "gaming mode",
+        "game time",
+        "gaming time",
+        "let's game",
+        "lets game",
+        "time to game",
+        "let's play"
+      ],
+      "say": "Game mode is ready, {t}. Pick your game.",
+      "steps": [
+        {
+          "theme": "crimson"
+        },
+        {
+          "say": "Game on, {t}."
+        },
+        {
+          "uri": "spotify:",
+          "process": "Spotify.exe"
+        },
+        {
+          "spotify": "play",
+          "delay": 4
+        },
+        {
+          "uri": "discord://",
+          "process": "Discord.exe",
+          "monitor": 2,
+          "mode": "maximize"
+        },
+        {
+          "uri": "steam://open/games",
+          "process": "steam.exe",
+          "monitor": 1,
+          "mode": "maximize"
+        }
+      ]
+    },
+    "dinner time": {
+      "aliases": [
+        "dinner",
+        "lunch time",
+        "time to eat",
+        "meal time",
+        "mealtime",
+        "eating time"
+      ],
+      "say": "Enjoy your meal, {t}.",
+      "steps": [
+        {
+          "spotify": "pause"
+        },
+        {
+          "theme": "golden"
+        },
+        {
+          "url": "https://www.youtube.com"
+        }
+      ]
+    },
+    "study mode": {
+      "aliases": [
+        "study time",
+        "time to study",
+        "homework time"
+      ],
+      "say": "Study mode is on, {t}. Good luck.",
+      "steps": [
+        {
+          "theme": "forest"
+        },
+        {
+          "open": "vs code"
+        },
+        {
+          "pomodoro": true
+        }
+      ]
+    },
+    "good night": {
+      "aliases": [
+        "night mode",
+        "going to bed",
+        "bedtime",
+        "time for bed"
+      ],
+      "say": "Good night, {t}.",
+      "steps": [
+        {
+          "spotify": "pause"
+        },
+        {
+          "volume": 20
+        },
+        {
+          "screensaver": true
+        }
+      ]
+    }
+  }
+}
