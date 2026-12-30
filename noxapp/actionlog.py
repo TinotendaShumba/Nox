@@ -31,4 +31,6 @@ def recent(n=8):
 
 
 def describe(entry):
-    return "%s  %s" % (time.strftime("%I:%M %p", time.localtime(entry["t"])).lstrip("0"), entry["text"])
+    # Entries written before redaction still hold the text itself, so it is never shown.
+    text = "typed text (hidden)" if entry.get("kind") == "typed" else entry["text"]
+    return "%s  %s" % (time.strftime("%I:%M %p", time.localtime(entry["t"])).lstrip("0"), text)

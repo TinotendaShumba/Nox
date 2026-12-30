@@ -78,11 +78,15 @@ class ChatBox(QWidget):
         self.confirm_row = QWidget()
         crow = QHBoxLayout(self.confirm_row)
         crow.setContentsMargins(0, 0, 0, 0)
-        crow.addWidget(QLabel("Are you sure?"))
+        self.question = QLabel("Are you sure?")
+        self.question.setWordWrap(True)
+        self.question.setTextFormat(Qt.TextFormat.PlainText)   # file names are never markup
+        crow.addWidget(self.question, 1)
         crow.addStretch(1)
         yes = QPushButton("Yes")
         no = QPushButton("No")
         no.setObjectName("no")
+        yes.setFocusPolicy(Qt.FocusPolicy.NoFocus)             # mouse click only, not Space or Enter
         crow.addWidget(yes)
         crow.addWidget(no)
         col.addWidget(self.confirm_row)
@@ -117,6 +121,10 @@ class ChatBox(QWidget):
 
     def set_mic_visible(self, on):
         self.mic.setVisible(bool(on))
+
+    def set_question(self, text):
+        self.question.setText(text)
+        self.adjustSize()
 
     def set_confirm(self, on):
         self.confirm_row.setVisible(bool(on))

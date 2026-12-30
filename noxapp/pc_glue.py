@@ -34,8 +34,9 @@ class PCMixin:
         try:
             return handler(arg)
         except Exception as exc:
-            print("[Nox] PC action %s failed: %s" % (name, exc))
-            actionlog.log("error", "%s: %s" % (name, exc))
+            detail = type(exc).__name__ if name == "type" else exc   # may quote what was typed
+            print("[Nox] PC action %s failed: %s" % (name, detail))
+            actionlog.log("error", "%s: %s" % (name, detail))
             self.queue_say(line("That didn't work, {t}."), force=True)
             return True
 
@@ -58,7 +59,7 @@ class PCMixin:
     def ask_confirm(self, question, action):
         """Ask yes/no; the action runs only on a yes."""
         self.pending_confirm = (Reply("", action=action), time.perf_counter() + 20)
-        self.chat.set_confirm(True)
+        self.show_confirm(question)
         self.queue_say(line(question), force=True)
 
     # ------------------------------------------------------------ windows
@@ -129,7 +130,7 @@ class PCMixin:
             return True
         self._release_focus()
         typer.type_text(text)
-        actionlog.log("typed", text)
+        actionlog.log("typed", "%d characters" % len(text))
         return True
 
     def _pc_dictate(self, _a):
@@ -261,21 +262,47 @@ class PCMixin:
         if dest is None:
             self.queue_say(line("I don't know a folder called %s, {t}." % a["dest"]), force=True)
             return True
-        new, pairs = fileops.move(src, dest)
-        self.last_file = str(new)
-        self.push_undo([("move_back", pairs)])
-        actionlog.log("files", "moved %s to %s" % (src.name, dest))
-        return self._ok("Moved %s to %s, {t}." % (src.name, dest.name))
+        return self._confirm_file_change(
+            "Move %s from %s to %s, {t}?" % (src.name, src.parent, dest), src,
+            lambda: fileops.move(src, dest), "moved %s to %s" % (src.name, dest),
+            lambda new: "Moved %s to %s, {t}." % (new.name, dest.name))
 
     def _pc_rename_file(self, a):
         src = self._file_target(a["file"])
         if not src or not src.exists():
             return self._no_file()
-        new, pairs = fileops.rename(src, a["name"])
-        self.last_file = str(new)
-        self.push_undo([("move_back", pairs)])
-        actionlog.log("files", "renamed %s to %s" % (src.name, new.name))
-        return self._ok("Renamed it to %s, {t}." % new.name)
+        new_name = fileops.safe_name(a["name"])
+        if not new_name:
+            self.queue_say(line("That isn't a usable file name, {t}."), force=True)
+            return True
+        if "." not in new_name and src.suffix:
+            new_name += src.suffix
+        return self._confirm_file_change(
+            "Rename %s to %s in %s, {t}?" % (src.name, new_name, src.parent), src,
+            lambda: fileops.rename(src, a["name"]), "renamed %s to %s" % (src.name, new_name),
+            lambda new: "Renamed it to %s, {t}." % new.name)
+
+    def _confirm_file_change(self, question, src, change, record, done_text):
+        """Ask first. The yes only counts for the same, unchanged file that was asked about."""
+        def identity():
+            try:
+                st = src.stat()
+            except OSError:
+                return None
+            return (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns)
+        shown = identity()
+
+        def go():
+            if shown is None or identity() != shown:
+                self.queue_say(line("That file changed, so I left it alone, {t}."), force=True)
+                return True
+            new, pairs = change()
+            self.last_file = str(new)
+            self.push_undo([("move_back", pairs)])
+            actionlog.log("files", record)
+            return self._ok(done_text(new))
+        self.ask_confirm(question, go)
+        return True
 
     def _pc_zip(self, what):
         folder = fileops.known_folder(what) or fileops.find_subfolder(what.replace("folder ", "").strip())

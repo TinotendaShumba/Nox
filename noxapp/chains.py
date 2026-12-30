@@ -288,7 +288,21 @@ class ChainMixin:
         if not self.undo_stack:
             self.queue_say(line("Nothing to undo, {t}."), force=True)
             return True
-        entry = self.undo_stack.pop()
+        entry = self.undo_stack[-1]
+        moves = [pair for kind, data in entry["effects"] if kind == "move_back" for pair in data]
+        if moves:
+            current, original = moves[0]
+            more = " and %d more" % (len(moves) - 1) if len(moves) > 1 else ""
+            self.ask_confirm("Move %s%s back to %s, {t}?" % (os.path.basename(current), more,
+                             os.path.dirname(original)), lambda: self._undo_entry(entry))
+            return True
+        return self._undo_entry(entry)
+
+    def _undo_entry(self, entry):
+        if not self.undo_stack or self.undo_stack[-1] is not entry:
+            self.queue_say(line("Something else happened since, so I didn't undo, {t}."), force=True)
+            return True
+        self.undo_stack.pop()
         phrases = []
         for kind, data in reversed(entry["effects"]):
             try:
@@ -306,9 +320,13 @@ class ChainMixin:
                         os.remove(data)
                         phrases.append("deleted the saved picture")
                 elif kind == "move_back":
+                    kept = 0
                     for current, original in reversed(data):
+                        if os.path.exists(original) or not os.path.exists(current):
+                            kept += 1                    # never overwrite a file that is there now
+                            continue
                         shutil.move(current, original)
-                    phrases.append("put the files back")
+                    phrases.append("put the files back" if not kept else "left %d files where they are" % kept)
                 elif kind == "rmdir":
                     os.rmdir(data)                       # only works while the folder is still empty
                     phrases.append("removed the folder")

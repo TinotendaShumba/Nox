@@ -112,8 +112,12 @@ class ConversationMixin:
         self.memory.bump_chat()
         if self.pending_confirm:
             answer = self.cmds.yes_no(text)
+            if answer:
+                # Approval is by clicking Yes only: speech or typing can cancel, never approve.
+                self.queue_say(line("Click Yes to confirm, {t}."), force=True)
+                return
             if answer is not None:
-                self.answer_confirm(answer)
+                self.answer_confirm(False)
                 return
             self.clear_confirm()
         self.apply_reply(self.cmds.handle(text))
@@ -121,7 +125,7 @@ class ConversationMixin:
     def apply_reply(self, reply):
         if reply.confirm:
             self.pending_confirm = (reply, time.perf_counter() + 20.0)
-            self.chat.set_confirm(True)
+            self.show_confirm(reply.confirm)
             self.queue_say(line(reply.confirm), force=True)
             return
         self.run_reply(reply)
@@ -145,6 +149,16 @@ class ConversationMixin:
             self.queue_say(line(reply.fail or "Failed, {t}."), force=True)
         elif reply.text:
             self.queue_say(line(reply.text), wave=reply.wave, force=True)
+
+    def show_confirm(self, question):
+        """Put the question and its buttons on screen, opening the box if needed."""
+        self.chat.set_confirm(True)
+        set_question = getattr(self.chat, "set_question", None)
+        if set_question:
+            set_question(question.replace("{t}", "").replace(" ,", "").replace(", ?", "?"))
+        visible = getattr(self.chat, "isVisible", None)
+        if visible and not visible():
+            self.open_chat()
 
     def answer_confirm(self, yes):
         if not self.pending_confirm:
